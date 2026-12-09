@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produtos por Data Sazonal</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#16161a;--mute:#6b6b74;--line:#e6e3dd}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{padding:48px 0 28px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:10px 0 12px;font-weight:750}
+.lead{color:var(--mute);max-width:640px}
+nav{position:sticky;top:0;z-index:5;background:rgba(246,245,242,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none}
+nav a{flex:none;display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font-size:13px;font-weight:600;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);transition:border-color .15s,transform .15s}
+nav a:hover{border-color:var(--c);transform:translateY(-1px)}
+nav a i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+main{padding:28px 0 64px;display:grid;gap:22px}
+section{background:var(--card);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:22px 24px;border-top:6px solid var(--c)}
+.title{display:flex;align-items:center;gap:14px}
+.num{width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+h2{font-size:22px;letter-spacing:-.01em;line-height:1.15}
+.when{color:var(--mute);font-size:13px;margin-top:2px}
+.sell{display:flex;align-items:center;gap:10px}
+.pill{font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;background:var(--soft);color:var(--deep);white-space:nowrap}
+.copy{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+.copy:hover{border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.p{background:#fff;padding:16px 16px 18px;display:flex;flex-direction:column;gap:10px}
+.ph{aspect-ratio:1/1;display:grid;place-items:center;border-radius:12px;background:#fff;overflow:hidden}
+.ph img{max-width:100%;max-height:100%;object-fit:contain;transition:transform .25s}
+.p:hover .ph img{transform:scale(1.05)}
+.code{display:inline-block;font-weight:800;font-size:13px;color:var(--deep);background:var(--soft);padding:3px 8px;border-radius:6px;letter-spacing:.02em;align-self:flex-start}
+.name{font-size:13.5px;font-weight:600;line-height:1.3}
+.pg{font-size:12px;color:var(--mute);margin-top:auto}
+footer{color:var(--mute);font-size:12.5px;padding:0 0 48px}
+footer p+p{margin-top:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:980px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:620px){
+  .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:1px}
+  .p{flex:0 0 62%;scroll-snap-align:start}
+  .top{padding:18px}
+  h2{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="eyebrow">Catálogo Millenium · Seleção por data</div>
+  <h1>Produtos para cada data sazonal</h1>
+  <p class="lead">Cinco produtos do catálogo para cada data, com o código e a página. A etiqueta colorida em cada data indica o período sugerido para oferecer ao lojista.</p>
+</header>
+<nav aria-label="Datas"><div class="wrap" id="nav"></div></nav>
+<main class="wrap" id="list"></main>
+<footer class="wrap">
+  <p>O período para oferecer ao lojista é uma estimativa: entrega 30 dias antes da data e venda começando 2 a 3 meses antes da entrega. Ajuste aos prazos reais do cliente.</p>
+  <p>Páginas = numeração impressa do catálogo. Itens de personagens (Stitch, Disney, Marvel): confirmar estoque antes de ofertar.</p>
+</footer>
+<div class="toast" id="toast">Lista copiada</div>
+<script>
+const D=[
+ {n:"Volta às aulas",w:"Janeiro – fevereiro",s:"Out – nov",c:"#2563eb",soft:"#e8efff",deep:"#1d4ed8",p:[
+  ["43741","Marmita c/ travas Stitch 850ml",79],["42063","Garrafa abre fácil Stitch 530ml",79],["43561","Marmita c/ travas Divertidamente 630ml",80],["37968","Garrafa PET Batman 700ml",150],["43793","Conj. 3 talheres kids Stitch",222]]},
+ {n:"Verão e Carnaval",w:"Dezembro – fevereiro",s:"Set – out",c:"#f59e0b",soft:"#fff4dc",deep:"#a16207",p:[
+  ["43078","Caixa térmica Floripa 30L",238],["03352","Caixa térmica isopor 60L",236],["44549","Copo térmico inox 1200ml c/ canudo",16],["38031","Balde de gelo sortido 4,7L",209],["44600","Forma de gelo silicone 21 cubos",20]]},
+ {n:"Páscoa",w:"Março – abril",s:"Nov – dez",c:"#d946ef",soft:"#fbe8fd",deep:"#a21caf",p:[
+  ["40157","Caneca porcelana 310ml Páscoa c/ caixa",35],["36142","Kit 3 formas fundo móvel 24/26/28",23],["44565","Forma de silicone cupcake 6 cavidades",24],["37198","Conjunto boleira c/ pé bico de jaca",255],["35921","Forma p/ flan Marinex 1,3L",260]]},
+ {n:"Dia das Mães",w:"2º domingo de maio",s:"Jan – fev",c:"#e11d74",soft:"#fde7f0",deep:"#be185d",p:[
+  ["37083","Taça Floripa “Obrigado Mãe” c/ caixa presente",34],["40154","Caneca porcelana Mães 310ml c/ caixa",34],["43721","Aparelho de jantar/chá Donna branco 20 pçs",247],["44979","Conj. 5 pçs Safira Cereja MTA",203],["44271","Chaleira elétrica inox 1,8L (220V · 127V: 44270)",40]]},
+ {n:"Dia dos Namorados",w:"12 de junho",s:"Fev – mar",c:"#dc2626",soft:"#fde8e8",deep:"#b91c1c",p:[
+  ["43118","Taça Floripa Love c/ caixa presente",35],["43117","Taça Barone vinho 385ml Love",35],["38131","Conj. 6 taças Gallant vinho tinto",270],["39010","Taça gin 600ml frases sortidas",33],["40973","Kit 5 copos cervejas especiais",270]]},
+ {n:"Festas Juninas",w:"Junho – julho",s:"Fev – mar",c:"#ea580c",soft:"#ffeddf",deep:"#c2410c",p:[
+  ["33230","Cuscuzeira 3,35L",200],["00912","Pipoqueira alumínio nº 20, 3,5L",200],["36404","Pipoqueira antiaderente TVT nº 22",203],["37907","Caldeirão hotel nº 30, 18,3L",208],["34111","Caneca esmaltada 500ml",39]]},
+ {n:"Inverno",w:"Junho – agosto",s:"Fev – abr",c:"#0891b2",soft:"#e0f5fa",deep:"#0e7490",p:[
+  ["44265","Garrafa térmica 1L",40],["41938","Garrafa térmica pressão Verona inox 1L",240],["32518","Caçarola de ferro TVT nº 24, 4L",202],["38052","Conj. p/ mate cuia grande + bomba",193],["41192","Caneca porcelana café 310ml c/ caixa",39]]},
+ {n:"Dia dos Pais",w:"2º domingo de agosto",s:"Abr – mai",c:"#1e3a8a",soft:"#e3e8f6",deep:"#1e3a8a",p:[
+  ["36761","Copo pilsen Pais frases c/ caixa presente",36],["37367","Taça Floripa Churrasqueiro c/ caixa",36],["41011","Kit churrasco 3 pçs",27],["36042","Kit tábua c/ canaleta + faca e garfo",27],["38042","Grelha dupla cromada 84×35cm",193]]},
+ {n:"Dia das Crianças",w:"12 de outubro",s:"Jun – jul",c:"#16a34a",soft:"#e3f6e9",deep:"#15803d",p:[
+  ["45148","Massinha Stiica e Pula Stitch · display 15",180],["45144","Ovo surpresa Dino · display 18",180],["44081","Conj. infantil 5 pçs Stitch",222],["45029","Kit lanche 2 pçs Aventura Radical",148],["43740","Balde p/ pipoca Stitch 2,1L",79]]},
+ {n:"Black Friday",w:"Última sexta de novembro",s:"Jul – ago",c:"#18181b",soft:"#ececee",deep:"#18181b",p:[
+  ["37432","Conj. paneleiro 4 pçs Mr. Cook vermelho",197],["44980","Panela de pressão antiaderente c/ visor 4,5L",202],["37947","Kit 80 talheres Sintonia Simonaggio",215],["45087","Feirinha 90 organizadores",25],["45451","Conj. 3 assadeiras Marinex",260]]},
+ {n:"Natal",w:"Dezembro",s:"Ago – set",c:"#b91c1c",soft:"#fbe6e6",deep:"#991b1b",p:[
+  ["39729","Caneca porcelana natalina 290ml c/ caixa",35],["37575","Taça Floripa Feliz Natal c/ caixa presente",35],["43720","Aparelho de jantar Donna Jd. de Cerejas 20 pçs",247],["35932","Assadeira oval grande Marinex 4L",260],["45510","Conj. 6 copos Madrid long drink",271]]},
+ {n:"Réveillon",w:"31 de dezembro",s:"Ago – set",c:"#a16207",soft:"#f7f0dc",deep:"#854d0e",p:[
+  ["38130","Conj. 6 taças Gallant água 320ml",270],["45470","Conj. 6 copos Valencia long drink",271],["03354","Caixa térmica isopor 100L",236],["43076","Caixa térmica Floripa preta 30L",238],["44546","Copo térmico inox c/ tampa abridor 500ml",16]]},
+];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+document.getElementById("nav").innerHTML=D.map(d=>`<a href="#${slug(d.n)}" style="--c:${d.c}"><i></i>${esc(d.n)}</a>`).join("");
+document.getElementById("list").innerHTML=D.map((d,i)=>`
+<section id="${slug(d.n)}" style="--c:${d.c};--soft:${d.soft};--deep:${d.deep}">
+  <div class="top">
+    <div class="title"><div class="num">${String(i+1).padStart(2,"0")}</div><div><h2>${esc(d.n)}</h2><div class="when">${esc(d.w)}</div></div></div>
+    <div class="sell"><span class="pill">Oferecer ao lojista: ${esc(d.s)}</span><button class="copy" data-i="${i}">Copiar lista</button></div>
+  </div>
+  <div class="grid">${d.p.map(([c,n,pg])=>`
+    <article class="p"><div class="ph"><img src="img/${c}.webp" alt="${esc(n)}" loading="lazy"></div>
+      <span class="code">${c}</span><div class="name">${esc(n)}</div><div class="pg">Catálogo p. ${pg}</div></article>`).join("")}
+  </div>
+</section>`).join("");
+const t=document.getElementById("toast");
+document.addEventListener("click",async e=>{const b=e.target.closest(".copy");if(!b)return;const d=D[b.dataset.i];
+ const txt=d.n+" ("+d.w+") — oferecer ao lojista: "+d.s+"\n"+d.p.map(([c,n,pg])=>`${c}\t${n}\tp. ${pg}`).join("\n");
+ try{await navigator.clipboard.writeText(txt)}catch{const a=document.createElement("textarea");a.value=txt;document.body.append(a);a.select();document.execCommand("copy");a.remove()}
+ t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1500)});
+</script>
+</body>
+</html>
